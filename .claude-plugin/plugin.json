@@ -1,0 +1,10 @@
+{
+  "name": "fleetkit",
+  "version": "0.1.0",
+  "description": "Run a fleet of Claude Code sessions on one repository: context autopilot, safety guards, lanes and claims, guarded landing, a failure ledger, and blind second-model review.",
+  "author": {"name": "Zubair Khan"},
+  "homepage": "https://github.com/zukhan/fleetkit",
+  "repository": "https://github.com/zukhan/fleetkit",
+  "license": "MIT",
+  "keywords": ["multi-agent", "worktrees", "context", "hooks", "code-review", "orchestration"]
+}

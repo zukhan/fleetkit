@@ -1,0 +1,12 @@
+{
+  "name": "fleetkit",
+  "description": "fleetkit: tooling for running several Claude Code sessions on one repository.",
+  "owner": {"name": "Zubair Khan"},
+  "plugins": [
+    {
+      "name": "fleetkit",
+      "source": "./",
+      "description": "Run a fleet of Claude Code sessions on one repository: context autopilot, safety guards, lanes and claims, guarded landing, a failure ledger, and blind second-model review."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+# fleet.toml: opts this project in to fleetkit.
+# Every value below is the default, so you can delete anything you do not change.
+# The file is always read from the primary clone: an edit takes effect when it
+# lands on the protected branch. Reference: docs/config.md in the fleetkit repo.
+
+[project]
+protected_branch = "main"     # the branch that `fleet land integrate` moves
+worktrees = true              # every change is made in its own git worktree
+worktree_prefix = ""          # worktree directory prefix; empty means "<repo-name>-"
+remote = "origin"             # where auto-push sends the protected branch
+
+[context]
+enabled = true
+soft = 150000                 # tokens: advise the session to finish or checkpoint
+hard = 300000                 # tokens: block until the session checkpoints
+min_gain = 100000             # the soft line is at least this far above the post-resume floor
+cooldown_minutes = 10         # at most one advisory per cooldown
+typer = "auto"                # auto | tmux | iterm | none: how /clear gets typed
+type_delay = 3                # seconds to wait before typing /clear, and again before the resume line
+checkpoint_max_bytes = 20000  # a larger checkpoint file is refused
+resume_line = "Resume from the injected checkpoint."
+
+[guards]
+destructive_delete = true     # refuse recursive deletes outside worktrees and temp dirs
+primary_write = true          # refuse edits of tracked files in the primary clone (needs project.worktrees)
+primary_write_allow = []      # globs of tracked files that may be edited in the primary clone anyway
+allowed_delete_roots = []     # extra directories where recursive deletes are allowed
+protected_paths = []          # paths no tool call may name, for example "~/private-data"
+ask_human = "allow"           # allow | redirect: redirect sends questions to the chief instead
+
+[agents]
+context_warn = 125000         # tokens: warn a subagent
+context_cap = 150000          # tokens: deny a subagent's further tool calls
+uncounted_tools = ["SubagentHandback", "ToolSearch"]  # tools never counted toward a cap and never refused by one
+
+[agents.turn_caps]            # agent type -> most tool-using turns
+"fleetkit:builder" = 100
+"fleetkit:mechanic" = 30
+"fleetkit:reviewer" = 30
+
+[claims]
+ttl_minutes = 120             # a claim with an older heartbeat can be taken with --steal
+
+[builder]
+route_guard = false           # true: while the mode is "second", refuse large edits under route_paths
+route_paths = []              # for example ["src/", "tests/"]
+route_max_lines = 10          # edits up to this many lines are always allowed
+
+[sweep]
+quiet_hours = 2               # report a lane with no commit for this long
+
+[land]
+preflight = []                # commands run on the merged tree before landing, for example ["make lint"]
+preflight_timeout = 600       # seconds for each preflight command
+lock_timeout = 1800           # seconds to wait for another landing to finish
+secret_scan = ""              # for example "gitleaks git --no-banner --log-opts {range}"
+stop_the_line = "warn"        # off | warn | refuse: what a red protected branch does to landings
+auto_push = false             # push the protected branch (fast-forward only) after it moves
+retain_days = 14              # `fleet prune` deletes run logs older than this
+
+[watch]
+test = ""                     # the command `fleet watch` runs on the protected branch
+min_gap_minutes = 60          # shortest time between two watch runs
+timeout_minutes = 60
+bisect = true                 # on a new red, bisect over first-parent landings
+bisect_timeout_minutes = 240  # give up on a bisect after this long
+
+[second]
+preset = "codex"              # codex | claude: which second model `fleet ask` uses
+command = ""                  # a full command template; overrides the preset
+sandbox = "auto"              # auto | off
+sandbox_writable = []         # extra directories the sandboxed second model may write; see docs/second-opinion.md
+timeout_minutes = 30
+max_input_bytes = 400000      # refuse to send a larger spec or diff
+max_rounds = 2                # review rounds per job before `fleet ask` refuses another
+retain_days = 30              # `fleet prune` deletes saved reviews and consults older than this
+prompts_dir = ""              # a directory of your own prompt templates; empty uses the built-in ones
+autosave_agent_types = []     # subagent types whose final message is saved as a consult
+
+[second.models]               # job -> model name passed to the tool; empty uses the tool's default
+                              # for example: review-code = "some-model"
+
+[second.efforts]              # job -> reasoning effort passed to the tool
+
+[second.presets]              # your own presets, as [second.presets.<name>] tables; see docs/second-opinion.md
+
+[ledgers]
+dir = "fleet"                 # where queue.md, decisions.md and for-human.md live
+max_line = 400                # characters in one row
+max_bytes = 60000             # size of one ledger file before `fleet lint` complains
+decisions_keep_days = 30      # `fleet prune` archives older decisions
+
+[memory]
+enabled = true                # say so when an edit leaves a memory index (MEMORY.md) over these limits
+index_max_lines = 150
+index_max_line_chars = 200

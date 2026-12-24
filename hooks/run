@@ -1,0 +1,17 @@
+#!/bin/sh
+# fleetkit hook shim: one Python process per hook event.
+# Usage: run <Event>   (the hook's JSON arrives on stdin)
+# Exits 0 without output when python3 is missing, so a session is never broken by this plugin.
+# FLEETKIT_DISABLE set to anything but 0, false, no or off (any case, spaces around it ignored):
+# do nothing, without starting Python. The same rule as dispatch.py.
+v="${FLEETKIT_DISABLE:-}"
+v="${v#"${v%%[![:space:]]*}"}"
+v="${v%"${v##*[![:space:]]}"}"
+case "$v" in
+  ""|0|[Ff][Aa][Ll][Ss][Ee]|[Nn][Oo]|[Oo][Ff][Ff]) ;;
+  *) exit 0 ;;
+esac
+root="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+command -v python3 >/dev/null 2>&1 || exit 0
+PYTHONPATH="$root/lib${PYTHONPATH:+:$PYTHONPATH}" PYTHONDONTWRITEBYTECODE=1 \
+  exec python3 -m fleetkit.dispatch "$@"
